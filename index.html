@@ -71,7 +71,12 @@ const bgm=(()=>{
   function setEnabled(on){enabled=on;if(!playing){if(on)start();return}const c=ac();if(c&&master){const t=c.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(on?LEVEL:0,t+.35)}}
   return{start,setEnabled};
 })();
-document.addEventListener('pointerdown',e=>{ac();bgm.start();const b=e.target&&e.target.closest?e.target.closest('button'):null;if(b&&!b.closest('.answers')&&b.id!=='soundToggle')sfxClick()},true);
+function unlockAudio(){ac();bgm.start()}
+document.addEventListener('pointerdown',e=>{unlockAudio();const b=e.target&&e.target.closest?e.target.closest('button'):null;if(b&&!b.closest('.answers')&&b.id!=='soundToggle')sfxClick()},true);
+/* 後備解鎖：部分行動瀏覽器／WebView 不觸發 pointerdown，改用 click、touchstart、keydown 也能啟動音訊 */
+['click','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+/* 瀏覽器在切到背景或鎖屏時會暫停音訊，回到前景時恢復 */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlockAudio()});
 const soundToggle=$('#soundToggle');if(soundToggle)soundToggle.onclick=()=>{sfxOn=!sfxOn;soundToggle.textContent=sfxOn?'🔊':'🔇';soundToggle.setAttribute('aria-pressed',String(!sfxOn));bgm.setEnabled(sfxOn);if(sfxOn)sfxClick()};
 $('#start').onclick=start;bar.oninput=updateBar;$('#restart').onclick=()=>{final.classList.add('hidden');setup.classList.remove('hidden')};next.onclick=()=>showNextQuestion();
 })();</script></body></html>
